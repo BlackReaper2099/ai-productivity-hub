@@ -83,8 +83,7 @@ export const planStore = createStore<Plan | null>("awpa.plan", null);
 export const researchStore = createStore<Research[]>("awpa.research", []);
 export const threadsStore = createStore<Thread[]>("awpa.threads", []);
 
-export const uid = () =>
-  `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+export const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 const WEIGHT: Record<Level, number> = { low: 1, medium: 2, high: 3 };
 
@@ -109,7 +108,12 @@ export function ensureEmptyThread(): string {
   const threads = threadsStore.get();
   const empty = threads.find((t) => t.messages.length === 0);
   if (empty) return empty.id;
-  const thread: Thread = { id: uid(), title: "New conversation", updatedAt: Date.now(), messages: [] };
+  const thread: Thread = {
+    id: uid(),
+    title: "New conversation",
+    updatedAt: Date.now(),
+    messages: [],
+  };
   threadsStore.set([thread, ...threads]);
   return thread.id;
 }

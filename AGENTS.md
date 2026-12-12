@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The app is browser-only: no server functions, database or auth. Why: the owner required a frontend-only product.
+- AI calls go straight from the browser to the provider the user picked, through `src/lib/ai.ts` only, using the key the user saved in Settings. Why: one place owns the key, streaming and error mapping, and no key is ever shipped in code. (This overrides the gateway note above for this project; `LOVABLE_API_KEY` is not used.)
+- Every prompt lives in `src/lib/prompts.ts`; planner and research answers are requested as JSON and parsed with `extractJson`. Why: structured, editable output instead of free text.
+- Saved data uses `createStore` in `src/lib/store.ts` (localStorage + `useSyncExternalStore`); never read localStorage during render. Why: avoids hydration mismatches.
+- Without a configured key, tools render `SetupNotice` and never show placeholder or canned AI output.
+- Chat threads are addressed by URL (`/chat/$threadId`); the chat window is client-only and keyed by thread id.

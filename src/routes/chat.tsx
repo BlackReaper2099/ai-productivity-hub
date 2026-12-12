@@ -12,9 +12,17 @@ export const Route = createFileRoute("/chat")({
   head: () => ({
     meta: [
       { title: "AI Chatbot — AI Workplace Productivity Assistant" },
-      { name: "description", content: "A workplace assistant for emails, reports, brainstorming, research and problem-solving, with saved conversations." },
+      {
+        name: "description",
+        content:
+          "A workplace assistant for emails, reports, brainstorming, research and problem-solving, with saved conversations.",
+      },
       { property: "og:title", content: "AI Chatbot — AI Workplace Productivity Assistant" },
-      { property: "og:description", content: "A workplace assistant for emails, reports, brainstorming, research and problem-solving, with saved conversations." },
+      {
+        property: "og:description",
+        content:
+          "A workplace assistant for emails, reports, brainstorming, research and problem-solving, with saved conversations.",
+      },
     ],
   }),
   component: ChatLayout,

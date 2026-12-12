@@ -19,16 +19,28 @@ export const Route = createFileRoute("/research")({
   head: () => ({
     meta: [
       { title: "AI Research Assistant — AI Workplace Productivity Assistant" },
-      { name: "description", content: "Enter a topic or a web page address and get a detailed summary, key insights and actionable recommendations." },
-      { property: "og:title", content: "AI Research Assistant — AI Workplace Productivity Assistant" },
-      { property: "og:description", content: "Enter a topic or a web page address and get a detailed summary, key insights and actionable recommendations." },
+      {
+        name: "description",
+        content:
+          "Enter a topic or a web page address and get a detailed summary, key insights and actionable recommendations.",
+      },
+      {
+        property: "og:title",
+        content: "AI Research Assistant — AI Workplace Productivity Assistant",
+      },
+      {
+        property: "og:description",
+        content:
+          "Enter a topic or a web page address and get a detailed summary, key insights and actionable recommendations.",
+      },
     ],
   }),
   component: ResearchPage,
 });
 
 const URL_RE = /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i;
-const toList = (v: unknown) => (Array.isArray(v) ? v.map((x) => `• ${String(x)}`).join("\n") : String(v ?? ""));
+const toList = (v: unknown) =>
+  Array.isArray(v) ? v.map((x) => `• ${String(x)}`).join("\n") : String(v ?? "");
 
 // No server here, so pages are read through Jina's public reader, which returns a page as plain text.
 async function readPage(url: string): Promise<string> {
@@ -40,7 +52,10 @@ async function readPage(url: string): Promise<string> {
     if (text.length < 200) throw new Error("short");
     return text.slice(0, 20000);
   } catch {
-    throw new AIError("network", "Couldn't read that web page. Paste its text into the box below and try again.");
+    throw new AIError(
+      "network",
+      "Couldn't read that web page. Paste its text into the box below and try again.",
+    );
   }
 }
 
@@ -77,8 +92,14 @@ function ResearchPage() {
         pageText = await readPage(topic);
       }
       setStage("analysing");
-      const raw = await streamCompletion({ messages: researchPrompt(settings, topic, pageText, focus) });
-      const parsed = extractJson<{ summary?: unknown; insights?: unknown; recommendations?: unknown }>(raw);
+      const raw = await streamCompletion({
+        messages: researchPrompt(settings, topic, pageText, focus),
+      });
+      const parsed = extractJson<{
+        summary?: unknown;
+        insights?: unknown;
+        recommendations?: unknown;
+      }>(raw);
       const result: Research = {
         id: uid(),
         createdAt: Date.now(),
@@ -101,32 +122,64 @@ function ResearchPage() {
 
   return (
     <Page>
-      <PageHeader eyebrow="Research Assistant" title="Research any topic or web page" description="Get a detailed summary, the key insights and concrete next steps. Every section is editable and ready to copy." />
+      <PageHeader
+        eyebrow="Research Assistant"
+        title="Research any topic or web page"
+        description="Get a detailed summary, the key insights and concrete next steps. Every section is editable and ready to copy."
+      />
       {!ready && <SetupNotice />}
 
       <form onSubmit={run} className="velvet-card grid gap-4 p-5">
         <div className="grid gap-1.5">
           <Label htmlFor="research-source">Topic or web page address</Label>
-          <Input id="research-source" value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. Hybrid work policies for small teams — or https://example.com/article" />
+          <Input
+            id="research-source"
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            placeholder="e.g. Hybrid work policies for small teams — or https://example.com/article"
+          />
           {isUrl && !pasted.trim() && (
-            <p className="text-xs text-muted-foreground">The page will be fetched through the public Jina Reader service so the AI can read it.</p>
+            <p className="text-xs text-muted-foreground">
+              The page will be fetched through the public Jina Reader service so the AI can read it.
+            </p>
           )}
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="research-focus">What do you want to learn? (optional)</Label>
-            <Textarea id="research-focus" rows={3} value={focus} onChange={(e) => setFocus(e.target.value)} placeholder="e.g. Costs, risks and what to pilot first" />
+            <Textarea
+              id="research-focus"
+              rows={3}
+              value={focus}
+              onChange={(e) => setFocus(e.target.value)}
+              placeholder="e.g. Costs, risks and what to pilot first"
+            />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="research-paste">Paste source text (optional)</Label>
-            <Textarea id="research-paste" rows={3} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Paste an article or notes to base the briefing strictly on them" />
+            <Textarea
+              id="research-paste"
+              rows={3}
+              value={pasted}
+              onChange={(e) => setPasted(e.target.value)}
+              placeholder="Paste an article or notes to base the briefing strictly on them"
+            />
           </div>
         </div>
-        <Button type="submit" variant="hero" className="justify-self-start" disabled={!ready || !source.trim() || stage !== ""}>
+        <Button
+          type="submit"
+          variant="hero"
+          className="justify-self-start"
+          disabled={!ready || !source.trim() || stage !== ""}
+        >
           {stage ? <Spinner /> : <Search />}
           {stage ? "Researching…" : "Research"}
         </Button>
-        {stage && <Shimmer className="text-sm">{stage === "reading" ? "Reading the web page…" : "Analysing and writing your briefing…"}</Shimmer>}
+        {stage && (
+          <Shimmer className="text-sm">
+            {stage === "reading" ? "Reading the web page…" : "Analysing and writing your briefing…"}
+          </Shimmer>
+        )}
         {error && <ErrorNote message={error} onRetry={() => void run()} />}
       </form>
 
@@ -135,7 +188,10 @@ function ResearchPage() {
           <section className="grid gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="min-w-0 truncate text-lg font-semibold">{active.source}</h2>
-              <CopyButton label="Copy all" text={SECTIONS.map((s) => `${s.title}\n${active[s.key]}`).join("\n\n")} />
+              <CopyButton
+                label="Copy all"
+                text={SECTIONS.map((s) => `${s.title}\n${active[s.key]}`).join("\n\n")}
+              />
             </div>
             {SECTIONS.map((s) => (
               <div key={s.key} className="velvet-card grid gap-3 p-5">
@@ -145,7 +201,13 @@ function ResearchPage() {
                   </Label>
                   <CopyButton text={active[s.key]} />
                 </div>
-                <Textarea id={`research-${s.key}`} rows={s.rows} className="leading-relaxed" value={active[s.key]} onChange={(e) => patch(active.id, s.key, e.target.value)} />
+                <Textarea
+                  id={`research-${s.key}`}
+                  rows={s.rows}
+                  className="leading-relaxed"
+                  value={active[s.key]}
+                  onChange={(e) => patch(active.id, s.key, e.target.value)}
+                />
               </div>
             ))}
           </section>
@@ -153,11 +215,26 @@ function ResearchPage() {
             <h2 className="text-sm font-semibold">Saved briefs</h2>
             <ul className="mt-3 grid gap-1">
               {history.map((r) => (
-                <li key={r.id} className={cn("flex items-center gap-1 rounded-lg", r.id === active.id && "bg-accent")}>
-                  <button type="button" onClick={() => setActiveId(r.id)} className="min-w-0 flex-1 cursor-pointer truncate px-3 py-2 text-left text-sm">
+                <li
+                  key={r.id}
+                  className={cn(
+                    "flex items-center gap-1 rounded-lg",
+                    r.id === active.id && "bg-accent",
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setActiveId(r.id)}
+                    className="min-w-0 flex-1 cursor-pointer truncate px-3 py-2 text-left text-sm"
+                  >
                     {r.source}
                   </button>
-                  <Button size="icon-sm" variant="ghost" aria-label={`Delete ${r.source}`} onClick={() => researchStore.set((prev) => prev.filter((x) => x.id !== r.id))}>
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label={`Delete ${r.source}`}
+                    onClick={() => researchStore.set((prev) => prev.filter((x) => x.id !== r.id))}
+                  >
                     <Trash2 />
                   </Button>
                 </li>

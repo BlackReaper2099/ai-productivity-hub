@@ -87,12 +87,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "AI Workplace Productivity Assistant" },
       {
         name: "description",
-        content: "Plan your week, research any topic and get writing help from an AI assistant that runs on your own API key.",
+        content:
+          "Plan your week, research any topic and get writing help from an AI assistant that runs on your own API key.",
       },
       { property: "og:title", content: "AI Workplace Productivity Assistant" },
       {
         property: "og:description",
-        content: "Plan your week, research any topic and get writing help from an AI assistant that runs on your own API key.",
+        content:
+          "Plan your week, research any topic and get writing help from an AI assistant that runs on your own API key.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

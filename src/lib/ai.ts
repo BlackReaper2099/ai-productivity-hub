@@ -61,9 +61,15 @@ async function readError(res: Response): Promise<AIError> {
   if (res.status === 401 || res.status === 403)
     return new AIError("auth", `Your API key was rejected. Check it in Settings.${tail}`);
   if (res.status === 429)
-    return new AIError("rate", `The AI provider is limiting requests or your account is out of credit. Try again shortly.${tail}`);
+    return new AIError(
+      "rate",
+      `The AI provider is limiting requests or your account is out of credit. Try again shortly.${tail}`,
+    );
   if (res.status === 404 || /model/i.test(detail))
-    return new AIError("model", `The selected model isn't available for this key. Pick another model in Settings.${tail}`);
+    return new AIError(
+      "model",
+      `The selected model isn't available for this key. Pick another model in Settings.${tail}`,
+    );
   return new AIError("provider", `The AI provider returned an error (${res.status}).${tail}`);
 }
 
@@ -75,7 +81,10 @@ function request(path: string, init: RequestInit, settings: Settings) {
     headers: { ...init.headers, Authorization: `Bearer ${settings.apiKey.trim()}` },
   }).catch((e: unknown) => {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
-    throw new AIError("network", "Couldn't reach the AI provider. Check your internet connection and try again.");
+    throw new AIError(
+      "network",
+      "Couldn't reach the AI provider. Check your internet connection and try again.",
+    );
   });
 }
 
@@ -120,7 +129,11 @@ export async function streamCompletion(opts: {
           choices?: { delta?: { content?: string | null } }[];
           error?: { message?: string };
         };
-        if (chunk.error) throw new AIError("provider", chunk.error.message ?? "The AI provider reported an error.");
+        if (chunk.error)
+          throw new AIError(
+            "provider",
+            chunk.error.message ?? "The AI provider reported an error.",
+          );
         const delta = chunk.choices?.[0]?.delta?.content;
         if (delta) {
           text += delta;
@@ -131,7 +144,11 @@ export async function streamCompletion(opts: {
       }
     }
   }
-  if (!text.trim()) throw new AIError("provider", "The AI returned an empty answer. Try again or pick another model.");
+  if (!text.trim())
+    throw new AIError(
+      "provider",
+      "The AI returned an empty answer. Try again or pick another model.",
+    );
   return text;
 }
 

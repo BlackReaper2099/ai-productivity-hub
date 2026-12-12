@@ -2,7 +2,12 @@ import type { AIMessage } from "./ai";
 import type { Settings, Task } from "./data";
 
 const today = () =>
-  new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
 function profile(s: Settings) {
   return [
@@ -18,7 +23,12 @@ function profile(s: Settings) {
 const taskLine = (t: Task) =>
   `- ${t.title} | deadline: ${t.deadline || "none"} | estimate: ${t.minutes} min | urgency: ${t.urgency} | importance: ${t.importance}`;
 
-export function plannerPrompt(s: Settings, tasks: Task[], horizon: "daily" | "weekly", notes: string): AIMessage[] {
+export function plannerPrompt(
+  s: Settings,
+  tasks: Task[],
+  horizon: "daily" | "weekly",
+  notes: string,
+): AIMessage[] {
   return [
     {
       role: "system",
@@ -46,7 +56,12 @@ Extra constraints from the user: ${notes.trim() || "none"}`,
   ];
 }
 
-export function researchPrompt(s: Settings, topic: string, pageText: string | null, focus: string): AIMessage[] {
+export function researchPrompt(
+  s: Settings,
+  topic: string,
+  pageText: string | null,
+  focus: string,
+): AIMessage[] {
   return [
     {
       role: "system",

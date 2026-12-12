@@ -2,16 +2,41 @@ import { useNavigate } from "@tanstack/react-router";
 import { Copy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "@/components/ai-elements/conversation";
-import { Message, MessageAction, MessageActions, MessageContent, MessageResponse } from "@/components/ai-elements/message";
-import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea, type PromptInputMessage } from "@/components/ai-elements/prompt-input";
+import {
+  Conversation,
+  ConversationContent,
+  ConversationEmptyState,
+  ConversationScrollButton,
+} from "@/components/ai-elements/conversation";
+import {
+  Message,
+  MessageAction,
+  MessageActions,
+  MessageContent,
+  MessageResponse,
+} from "@/components/ai-elements/message";
+import {
+  PromptInput,
+  PromptInputFooter,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  type PromptInputMessage,
+} from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Suggestion } from "@/components/ai-elements/suggestion";
 import { BrandMark } from "@/components/brand-mark";
-import { copyText, Disclaimer, ErrorNote, SetupNotice } from "@/components/shared";
+import { Disclaimer, ErrorNote, SetupNotice } from "@/components/shared";
 import { Button } from "@/components/ui/button";
+import { copyText } from "@/lib/copy";
 import { errorMessage, isConfigured, streamCompletion, type AIMessage } from "@/lib/ai";
-import { ensureEmptyThread, settingsStore, tasksStore, threadsStore, uid, type ChatMessage } from "@/lib/data";
+import {
+  ensureEmptyThread,
+  settingsStore,
+  tasksStore,
+  threadsStore,
+  uid,
+  type ChatMessage,
+} from "@/lib/data";
 import { chatSystemPrompt, SUGGESTED_PROMPTS } from "@/lib/prompts";
 import { useStore } from "@/lib/store";
 
@@ -24,7 +49,10 @@ function appendMessage(threadId: string, message: ChatMessage) {
         ? {
             ...t,
             updatedAt: Date.now(),
-            title: t.messages.length === 0 && message.role === "user" ? message.text.slice(0, 60) : t.title,
+            title:
+              t.messages.length === 0 && message.role === "user"
+                ? message.text.slice(0, 60)
+                : t.title,
             messages: [...t.messages, message],
           }
         : t,
@@ -56,7 +84,13 @@ export default function ChatWindow({ threadId }: { threadId: string }) {
     const current = threadsStore.get().find((t) => t.id === threadId);
     if (!current) return;
     const messages: AIMessage[] = [
-      { role: "system", content: chatSystemPrompt(settingsStore.get(), tasksStore.get().filter((t) => !t.done)) },
+      {
+        role: "system",
+        content: chatSystemPrompt(
+          settingsStore.get(),
+          tasksStore.get().filter((t) => !t.done),
+        ),
+      },
       ...current.messages.map((m) => ({ role: m.role, content: m.text })),
     ];
     const controller = new AbortController();
@@ -80,7 +114,8 @@ export default function ChatWindow({ threadId }: { threadId: string }) {
     } catch (e) {
       if (controller.signal.aborted) {
         // Stopped by the user or by leaving the page: keep what was written so far.
-        if (partial.trim()) appendMessage(threadId, { id: uid(), role: "assistant", text: partial });
+        if (partial.trim())
+          appendMessage(threadId, { id: uid(), role: "assistant", text: partial });
         setStatus("ready");
       } else {
         setError(errorMessage(e));
@@ -102,8 +137,15 @@ export default function ChatWindow({ threadId }: { threadId: string }) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
         <h1 className="text-xl font-semibold">Conversation not found</h1>
-        <p className="max-w-sm text-sm text-muted-foreground">It may have been deleted or saved in a different browser.</p>
-        <Button variant="hero" onClick={() => void navigate({ to: "/chat/$threadId", params: { threadId: ensureEmptyThread() } })}>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          It may have been deleted or saved in a different browser.
+        </p>
+        <Button
+          variant="hero"
+          onClick={() =>
+            void navigate({ to: "/chat/$threadId", params: { threadId: ensureEmptyThread() } })
+          }
+        >
           Start a new chat
         </Button>
       </div>
@@ -120,13 +162,23 @@ export default function ChatWindow({ threadId }: { threadId: string }) {
             <ConversationEmptyState className="gap-5 py-10">
               <BrandMark className="size-14" />
               <div>
-                <h1 className="text-2xl font-semibold text-gradient">How can I help with work today?</h1>
-                <p className="mt-2 text-sm text-muted-foreground">Emails, reports, brainstorming, research and problem-solving — I know your open tasks and preferences.</p>
+                <h1 className="text-2xl font-semibold text-gradient">
+                  How can I help with work today?
+                </h1>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Emails, reports, brainstorming, research and problem-solving — I know your open
+                  tasks and preferences.
+                </p>
               </div>
               {ready ? (
                 <div className="flex max-w-2xl flex-wrap justify-center gap-2">
                   {SUGGESTED_PROMPTS.map((p) => (
-                    <Suggestion key={p} suggestion={p} onClick={send} className="h-auto whitespace-normal py-2 text-left" />
+                    <Suggestion
+                      key={p}
+                      suggestion={p}
+                      onClick={send}
+                      className="h-auto whitespace-normal py-2 text-left"
+                    />
                   ))}
                 </div>
               ) : (
@@ -139,11 +191,19 @@ export default function ChatWindow({ threadId }: { threadId: string }) {
             thread.messages.map((m) => (
               <Message key={m.id} from={m.role}>
                 <MessageContent className="group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">
-                  {m.role === "assistant" ? <MessageResponse>{m.text}</MessageResponse> : <p className="whitespace-pre-wrap">{m.text}</p>}
+                  {m.role === "assistant" ? (
+                    <MessageResponse>{m.text}</MessageResponse>
+                  ) : (
+                    <p className="whitespace-pre-wrap">{m.text}</p>
+                  )}
                 </MessageContent>
                 {m.role === "assistant" && (
                   <MessageActions>
-                    <MessageAction tooltip="Copy" label="Copy answer" onClick={() => void copyText(m.text)}>
+                    <MessageAction
+                      tooltip="Copy"
+                      label="Copy answer"
+                      onClick={() => void copyText(m.text)}
+                    >
                       <Copy className="size-4" />
                     </MessageAction>
                   </MessageActions>
@@ -159,17 +219,35 @@ export default function ChatWindow({ threadId }: { threadId: string }) {
               </MessageContent>
             </Message>
           )}
-          {status === "error" && <ErrorNote message={error} {...(awaitingReply ? { onRetry: () => void run() } : {})} />}
+          {status === "error" && (
+            <ErrorNote message={error} {...(awaitingReply ? { onRetry: () => void run() } : {})} />
+          )}
           {thread.messages.length > 0 && !ready && <SetupNotice />}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
 
       <div className="mx-auto grid w-full max-w-3xl gap-2 px-4 pb-4">
-        <PromptInput onSubmit={(message: PromptInputMessage) => send(message.text ?? "")} className="rounded-2xl bg-card shadow-velvet">
-          <PromptInputTextarea ref={inputRef} autoFocus disabled={!ready} placeholder={ready ? "Ask for an email draft, a report outline, ideas…" : "Add your API key in Settings to start chatting"} />
+        <PromptInput
+          onSubmit={(message: PromptInputMessage) => send(message.text ?? "")}
+          className="rounded-2xl bg-card shadow-velvet"
+        >
+          <PromptInputTextarea
+            ref={inputRef}
+            autoFocus
+            disabled={!ready}
+            placeholder={
+              ready
+                ? "Ask for an email draft, a report outline, ideas…"
+                : "Add your API key in Settings to start chatting"
+            }
+          />
           <PromptInputFooter className="justify-end">
-            <PromptInputSubmit status={status} disabled={!ready} onStop={() => abortRef.current?.abort()} />
+            <PromptInputSubmit
+              status={status}
+              disabled={!ready}
+              onStop={() => abortRef.current?.abort()}
+            />
           </PromptInputFooter>
         </PromptInput>
         <Disclaimer compact />

@@ -11,18 +11,41 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Dashboard — AI Workplace Productivity Assistant" },
-      { name: "description", content: "Your workday at a glance: priorities, deadlines and three AI tools for planning, research and writing." },
+      {
+        name: "description",
+        content:
+          "Your workday at a glance: priorities, deadlines and three AI tools for planning, research and writing.",
+      },
       { property: "og:title", content: "Dashboard — AI Workplace Productivity Assistant" },
-      { property: "og:description", content: "Your workday at a glance: priorities, deadlines and three AI tools for planning, research and writing." },
+      {
+        property: "og:description",
+        content:
+          "Your workday at a glance: priorities, deadlines and three AI tools for planning, research and writing.",
+      },
     ],
   }),
   component: Dashboard,
 });
 
 const TOOLS = [
-  { to: "/planner", icon: CalendarCheck, title: "AI Task Planner", text: "Turn your task list into a prioritised daily or weekly schedule you can edit." },
-  { to: "/research", icon: Search, title: "AI Research Assistant", text: "Give it a topic or a web page and get a summary, insights and next steps." },
-  { to: "/chat", icon: MessagesSquare, title: "AI Chatbot", text: "Draft emails and reports, brainstorm and solve problems in saved conversations." },
+  {
+    to: "/planner",
+    icon: CalendarCheck,
+    title: "AI Task Planner",
+    text: "Turn your task list into a prioritised daily or weekly schedule you can edit.",
+  },
+  {
+    to: "/research",
+    icon: Search,
+    title: "AI Research Assistant",
+    text: "Give it a topic or a web page and get a summary, insights and next steps.",
+  },
+  {
+    to: "/chat",
+    icon: MessagesSquare,
+    title: "AI Chatbot",
+    text: "Draft emails and reports, brainstorm and solve problems in saved conversations.",
+  },
 ] as const;
 
 function Dashboard() {
@@ -38,7 +61,15 @@ function Dashboard() {
     .sort()[0];
   const stats = [
     { label: "Open tasks", value: String(open.length) },
-    { label: "Next deadline", value: nextDeadline ? new Date(`${nextDeadline}T00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—" },
+    {
+      label: "Next deadline",
+      value: nextDeadline
+        ? new Date(`${nextDeadline}T00:00`).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          })
+        : "—",
+    },
     { label: "Conversations", value: String(threads.filter((t) => t.messages.length).length) },
     { label: "Research briefs", value: String(research.length) },
   ];
@@ -54,7 +85,8 @@ function Dashboard() {
       {isConfigured(settings) ? (
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span className="size-2 rounded-full bg-success" />
-          Connected to {PROVIDERS[settings.provider].label} · model <span className="text-foreground">{activeModel(settings)}</span>
+          Connected to {PROVIDERS[settings.provider].label} · model{" "}
+          <span className="text-foreground">{activeModel(settings)}</span>
         </div>
       ) : (
         <SetupNotice />
@@ -71,7 +103,11 @@ function Dashboard() {
 
       <div className="grid gap-4 md:grid-cols-3">
         {TOOLS.map((tool) => (
-          <Link key={tool.to} to={tool.to} className="velvet-card group flex flex-col gap-3 p-5 transition hover:border-primary/60 hover:shadow-glow">
+          <Link
+            key={tool.to}
+            to={tool.to}
+            className="velvet-card group flex flex-col gap-3 p-5 transition hover:border-primary/60 hover:shadow-glow"
+          >
             <div className="flex items-center justify-between">
               <span className="flex size-11 items-center justify-center rounded-xl bg-gradient-crimson text-primary-foreground shadow-glow">
                 <tool.icon className="size-5" />
@@ -92,13 +128,17 @@ function Dashboard() {
           </Button>
         </div>
         {open.length === 0 ? (
-          <p className="mt-4 text-sm text-muted-foreground">No open tasks yet. Add a few in the Task Planner to see them ranked here.</p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            No open tasks yet. Add a few in the Task Planner to see them ranked here.
+          </p>
         ) : (
           <ul className="mt-4 divide-y divide-border">
             {open.slice(0, 4).map((t) => (
               <li key={t.id} className="flex flex-wrap items-center gap-2 py-3 text-sm">
                 <span className="min-w-0 flex-1 truncate font-medium">{t.title}</span>
-                {t.deadline && <span className="text-xs text-muted-foreground">Due {t.deadline}</span>}
+                {t.deadline && (
+                  <span className="text-xs text-muted-foreground">Due {t.deadline}</span>
+                )}
                 <LevelBadge level={t.urgency} prefix="Urgency" />
                 <LevelBadge level={t.importance} prefix="Importance" />
               </li>

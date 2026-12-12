@@ -1,26 +1,43 @@
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, Check, Copy, KeyRound, ShieldAlert } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { copyText } from "@/lib/copy";
 import type { Level } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 export function Page({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8", className)}>
+    <div
+      className={cn(
+        "mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8",
+        className,
+      )}
+    >
       {children}
       <Disclaimer />
     </div>
   );
 }
 
-export function PageHeader({ eyebrow, title, description, actions }: { eyebrow: string; title: string; description: string; actions?: ReactNode }) {
+export function PageHeader({
+  eyebrow,
+  title,
+  description,
+  actions,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  actions?: ReactNode;
+}) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-glow">{eyebrow}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-glow">
+          {eyebrow}
+        </p>
         <h1 className="mt-2 text-3xl font-semibold text-gradient sm:text-4xl">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground sm:text-base">{description}</p>
       </div>
@@ -40,11 +57,11 @@ export function Disclaimer({ compact }: { compact?: boolean }) {
     <aside className="flex gap-3 rounded-xl border border-border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground">
       <ShieldAlert className="mt-0.5 size-4 shrink-0 text-primary-glow" />
       <p>
-        <span className="font-semibold text-foreground">Responsible AI notice.</span> AI-generated content can be
-        inaccurate, incomplete or out of date. Verify facts, figures and recommendations before relying on them, and
-        apply your own professional judgement. Your tasks, chats and API key are stored only in this browser, but
-        whatever you type is sent to the AI provider you selected — do not enter confidential, personal or regulated
-        information.
+        <span className="font-semibold text-foreground">Responsible AI notice.</span> AI-generated
+        content can be inaccurate, incomplete or out of date. Verify facts, figures and
+        recommendations before relying on them, and apply your own professional judgement. Your
+        tasks, chats and API key are stored only in this browser, but whatever you type is sent to
+        the AI provider you selected — do not enter confidential, personal or regulated information.
       </p>
     </aside>
   );
@@ -59,8 +76,8 @@ export function SetupNotice() {
       <div className="flex-1">
         <h2 className="text-base font-semibold">AI is not set up yet</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          This tool only shows real AI output, so nothing will be generated until you add your own API key from
-          OpenAI, Google Gemini or OpenRouter. It takes about a minute.
+          This tool only shows real AI output, so nothing will be generated until you add your own
+          API key from OpenAI, Google Gemini or OpenRouter. It takes about a minute.
         </p>
       </div>
       <Button asChild variant="hero">
@@ -72,7 +89,10 @@ export function SetupNotice() {
 
 export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-sm">
+    <div
+      role="alert"
+      className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-sm"
+    >
       <AlertTriangle className="size-4 shrink-0 text-destructive" />
       <p className="min-w-0 flex-1 break-words">{message}</p>
       {onRetry && (
@@ -84,18 +104,15 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
   );
 }
 
-export async function copyText(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    toast.success("Copied to clipboard");
-    return true;
-  } catch {
-    toast.error("Couldn't copy — select the text and copy it manually.");
-    return false;
-  }
-}
-
-export function CopyButton({ text, label = "Copy", className }: { text: string; label?: string; className?: string }) {
+export function CopyButton({
+  text,
+  label = "Copy",
+  className,
+}: {
+  text: string;
+  label?: string;
+  className?: string;
+}) {
   const [done, setDone] = useState(false);
   return (
     <Button
@@ -125,7 +142,12 @@ const LEVEL_STYLES: Record<Level, string> = {
 
 export function LevelBadge({ level, prefix }: { level: Level; prefix?: string }) {
   return (
-    <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize", LEVEL_STYLES[level])}>
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize",
+        LEVEL_STYLES[level],
+      )}
+    >
       {prefix ? `${prefix}: ` : ""}
       {level}
     </span>
